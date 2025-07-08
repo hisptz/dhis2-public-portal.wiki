@@ -1,1 +1,0 @@
-A document to do a deep dive on how the flexiPortal works
