@@ -1,46 +1,10 @@
-<html><head></head><body><h1>Next.js + DHIS2 Visualizations — Caching Strategy Wiki</h1>
+<html><head></head><body><h1>FlexiPortal — Caching Strategy Wiki</h1>
 <blockquote>
 <p><strong>Scope:</strong> Runtime caching for a pre-built Next.js Docker image that renders DHIS2 visualizations, sourced from the <strong>Visualizations</strong>, <strong>Analytics</strong>, and <strong>dataStore</strong> APIs.<br>
 <strong>App Router assumed.</strong> All strategies are compatible with a container that is built once and configured at runtime.<br>
 <strong>Next.js 16+</strong> — uses the stable <code>use cache</code> directive, <code>cacheTag</code>, and <code>cacheLife</code> APIs. <code>unstable_cache</code> still exists for legacy compatibility but the <code>use cache</code> directive is the recommended path.</p>
 </blockquote>
 <hr>
-Constraint | Implication
--- | --
-Pre-built Docker image | No getStaticProps at build time — cache must populate on first runtime request
-DHIS2 as CMS for visualizations | Visualization configs (charts, maps, tables) change when editors update them in DHIS2
-Analytics data is query-heavy | /analytics responses are expensive — caching is critical to avoid hammering DHIS2
-dataStore holds app configuration | Dashboard layout, feature flags, and display settings live here and change infrequently
-Draft/preview mode needed | Editors must be able to see config changes before they go live to all users
-Container may restart | In-memory cache is volatile — persistent cache layer required for production
-Multiple API shapes | Visualizations, analytics, and dataStore have different change frequencies and cache lifetimes
-
-
-<hr>
-<p><em>Last updated: 2026-03-06 | Stack: Next.js 16+ App Router, DHIS2 Query Engine as CMS, Docker</em></p></body></html># Next.js + DHIS2 Visualizations — Caching Strategy Wiki
-
-> **Scope:** Runtime caching for a pre-built Next.js Docker image that renders DHIS2 visualizations, sourced from the **Visualizations**, **Analytics**, and **dataStore** APIs.  
-> **App Router assumed.** All strategies are compatible with a container that is built once and configured at runtime.  
-> **Next.js 16+** — uses the stable `use cache` directive, `cacheTag`, and `cacheLife` APIs. `unstable_cache` still exists for legacy compatibility but the `use cache` directive is the recommended path.
-
----
-
-## Table of Contents
-
-1. [[Context & Constraints](https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#1-context--constraints)](#1-context--constraints)
-2. [[Caching Architecture Overview](https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#2-caching-architecture-overview)](#2-caching-architecture-overview)
-3. [Strategy 1 — `use cache` Directive with DHIS2 Query Engine](#3-strategy-1--use-cache-directive-with-dhis2-query-engine)
-4. [Strategy 2 — React `cache()` for Request Deduplication](#4-strategy-2--react-cache-for-request-deduplication)
-5. [[Strategy 3 — On-Demand Revalidation via API Route](https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#5-strategy-3--on-demand-revalidation-via-api-route)](#5-strategy-3--on-demand-revalidation-via-api-route)
-6. [[Strategy 4 — Draft Mode for Instant Live Changes](https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#6-strategy-4--draft-mode-for-instant-live-changes)](#6-strategy-4--draft-mode-for-instant-live-changes)
-7. [[Strategy 5 — Redis Persistent Cache Handler](https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#7-strategy-5--redis-persistent-cache-handler)](#7-strategy-5--redis-persistent-cache-handler)
-8. [[Strategy 6 — Server Component Cache Boundaries](https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#8-strategy-6--server-component-cache-boundaries)](#8-strategy-6--server-component-cache-boundaries)
-9. [[Combining All Strategies — The Full Stack](https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#9-combining-all-strategies--the-full-stack)](#9-combining-all-strategies--the-full-stack)
-10. [[Environment Variables Reference](https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#10-environment-variables-reference)](#10-environment-variables-reference)
-11. [[Caching Strategy Comparison Table](https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#11-caching-strategy-comparison-table)](#11-caching-strategy-comparison-table)
-12. [[Implementation Plan](https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#12-implementation-plan)](#12-implementation-plan)
-
----
 
 ## 1. Context & Constraints
 
