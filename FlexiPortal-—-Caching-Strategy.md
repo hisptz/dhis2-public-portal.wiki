@@ -5,24 +5,6 @@
 <strong>Next.js 16+</strong> — uses the stable <code>use cache</code> directive, <code>cacheTag</code>, and <code>cacheLife</code> APIs. <code>unstable_cache</code> still exists for legacy compatibility but the <code>use cache</code> directive is the recommended path.</p>
 </blockquote>
 <hr>
-<h2>Table of Contents</h2>
-<ol>
-<li><a href="https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#1-context--constraints">Context &amp; Constraints</a></li>
-<li><a href="https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#2-caching-architecture-overview">Caching Architecture Overview</a></li>
-<li><a href="https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#3-strategy-1--use-cache-directive-with-dhis2-query-engine">Strategy 1 — <code>use cache</code> Directive with DHIS2 Query Engine</a></li>
-<li><a href="https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#4-strategy-2--react-cache-for-request-deduplication">Strategy 2 — React <code>cache()</code> for Request Deduplication</a></li>
-<li><a href="https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#5-strategy-3--on-demand-revalidation-via-api-route">Strategy 3 — On-Demand Revalidation via API Route</a></li>
-<li><a href="https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#6-strategy-4--draft-mode-for-instant-live-changes">Strategy 4 — Draft Mode for Instant Live Changes</a></li>
-<li><a href="https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#7-strategy-5--redis-persistent-cache-handler">Strategy 5 — Redis Persistent Cache Handler</a></li>
-<li><a href="https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#8-strategy-6--server-component-cache-boundaries">Strategy 6 — Server Component Cache Boundaries</a></li>
-<li><a href="https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#9-combining-all-strategies--the-full-stack">Combining All Strategies — The Full Stack</a></li>
-<li><a href="https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#10-environment-variables-reference">Environment Variables Reference</a></li>
-<li><a href="https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#11-caching-strategy-comparison-table">Caching Strategy Comparison Table</a></li>
-<li><a href="https://claude.ai/chat/7ef615b4-7419-499b-a0a6-018dd5c27efd#12-implementation-plan">Implementation Plan</a></li>
-</ol>
-<hr>
-<h2>1. Context &amp; Constraints</h2>
-
 Constraint | Implication
 -- | --
 Pre-built Docker image | No getStaticProps at build time — cache must populate on first runtime request
